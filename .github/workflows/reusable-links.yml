@@ -42,7 +42,7 @@ permissions:
 
 jobs:
   lychee:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # The workflow-level block above applies to this job unless the job
     # sets its own. The tracking-issue step needs issues: write. The

@@ -44,13 +44,30 @@ from publish import (  # noqa: E402
     aws_session,
     content_type_for,
     is_publishable,
-    is_unchanged,
+    is_multipart,
+    md5,
     load_config,
     remote_index,
     split_s3_uri,
     unedited_sentinels,
     upload_all,
+    via_proxy,
 )
+
+
+def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]]) -> bool:
+    """A single-part object compares on its MD5 ETag; a multipart one (a COG
+    of hundreds of MB) on its size alone. Use --force after replacing a file
+    with one of the same size."""
+    entry = index.get(upload.key)
+    if entry is None:
+        return False
+    size, etag = entry
+    if size != upload.local.stat().st_size:
+        return False
+    if is_multipart(etag):
+        return True
+    return etag.strip('"') == md5(upload.local)
 
 # The suffixes that may reach the bucket. This is an allow-list, and it names
 # what may pass rather than what may not. A staging tree grows new scratch
@@ -58,6 +75,8 @@ from publish import (  # noqa: E402
 # does not. One catalog staged 45 GB of GeoJSON that tippecanoe reads and
 # nobody should download. An allow-list keeps that 45 GB out with no edit.
 PUBLISHABLE_SUFFIXES = {
+    ".csv",
+    ".xml",
     ".parquet",
     ".pmtiles",
     ".tif",
@@ -135,9 +154,17 @@ def main() -> int:
         action="store_true",
         help="re-upload everything; skip the remote listing",
     )
+    parser.add_argument(
+        "--via-proxy",
+        action="store_true",
+        help="write through the data.source.coop gateway with source-coop CLI "
+        "credentials (local publishing)",
+    )
     args = parser.parse_args()
 
     config = load_config()
+    if args.via_proxy:
+        config = via_proxy(config)
     base = data_root(config)
 
     stale = unedited_sentinels(config)
@@ -146,6 +173,14 @@ def main() -> int:
         for value in stale:
             print(f"  {value}")
         print("\nEdit write_prefix and public_base, then see SETUP.md.")
+        return 1
+
+    # The data must match the state and the catalog that will describe it.
+    from preflight import problems
+    found = problems(ROOT / config["publish_dir"], ROOT / "work" / "state", base)
+    if found:
+        for p in found:
+            print(f"FAIL {p}", file=sys.stderr)
         return 1
 
     bucket, prefix = split_s3_uri(config["write_prefix"])
@@ -161,7 +196,8 @@ def main() -> int:
     print(f"target:      s3://{bucket}/{prefix}")
     print(f"aws profile: {config.get('profile') or '(default session)'}")
     print(f"suffixes:    {', '.join(sorted(PUBLISHABLE_SUFFIXES))}")
-    print(f"{len(uploads)} file(s) staged, {len(changed)} to upload")
+    print(f"{len(uploads)} file(s) staged, {len(changed)} to upload, "
+          f"{sum(u.local.stat().st_size for u in changed) / 1e9:.2f} GB")
     print("this never deletes; removing a file here does not unpublish it")
 
     if not args.confirm:
@@ -185,7 +221,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - stop before any upload
         sys.exit(f"cannot build an AWS session: {exc}")
 
-    failed = upload_all(session, bucket, changed)
+    failed = upload_all(session, bucket, changed, config)
     if failed:
         print(f"\n{len(failed)} of {len(changed)} file(s) failed:",
               file=sys.stderr)

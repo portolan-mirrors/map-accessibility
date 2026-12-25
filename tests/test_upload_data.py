@@ -77,6 +77,8 @@ with tempfile.TemporaryDirectory() as tmp:
     write(root / "staging/roads/part-1.parquet")
     write(root / "staging/tiles/roads.pmtiles")
     write(root / "staging/dem/tile.tif")
+    write(root / "staging/dem/tile.csv")
+    write(root / "staging/dem/tile.xml")
 
     # Staged scratch. The extension gate bars it.
     write(root / "staging/scratch/roads.geojson")
@@ -102,6 +104,8 @@ with tempfile.TemporaryDirectory() as tmp:
         "a/prefix/roads/part-1.parquet",
         "a/prefix/tiles/roads.pmtiles",
         "a/prefix/dem/tile.tif",
+        "a/prefix/dem/tile.csv",
+        "a/prefix/dem/tile.xml",
     }
     check(keys == expected, f"upload set wrong.\n  extra:   {keys - expected}"
                             f"\n  missing: {expected - keys}")
@@ -117,6 +121,10 @@ with tempfile.TemporaryDirectory() as tmp:
         types["a/prefix/tiles/roads.pmtiles"] == "application/vnd.pmtiles",
         "pmtiles content type comes from publish.py",
     )
+    check(types["a/prefix/dem/tile.csv"] == "text/csv; charset=utf-8",
+          "csv content type comes from publish.py")
+    check(types["a/prefix/dem/tile.xml"] == "application/xml",
+          "xml content type comes from publish.py")
 
     # The bare-prefix case: no prefix at all.
     flat = dict(config, write_prefix="s3://a-bucket")
