@@ -61,9 +61,9 @@ Each item has a picture asset and a style: the surface in 9 classes over a grey 
 ## Uses
 
 - Comparing access between places and groups, the papers' own use: [Weiss et al. (2018)](https://doi.org/10.1038/nature25181) is titled "A global map of travel time to cities to assess inequalities in accessibility in 2015".
-- Weighting by population to count people beyond a travel time (resample the population grid to this grid first; see the [guide](AGENTS.md)).
+- Weighting by population to count people beyond a travel time (aggregate a population count grid to this grid with a sum first; see the [guide](AGENTS.md)).
 - Not for planning one trip, nor for change between 2015 and 2019 (see the limitations).
-- The sub-Saharan facility list behind the 2019 healthcare maps (Maina et al. 2019, [doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2), named in MAP's record) is mirrored as a Portolan catalog: [ssa-health-facilities](https://data.source.coop/portolan-mirrors/ssa-health-facilities/catalog.json).
+- One source of the 2019 healthcare maps' destinations, which MAP's record says "augmented" the OpenStreetMap (healthsites.io) and Google Maps facilities for Africa, is the sub-Saharan public-sector list of Maina et al. (2019, [doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2)), mirrored as a Portolan catalog: [ssa-health-facilities](https://data.source.coop/portolan-mirrors/ssa-health-facilities/catalog.json).
 
 ## Limitations
 

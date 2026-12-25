@@ -740,13 +740,15 @@ def uses(cid: str) -> list[str]:
             "- Comparing access between places and groups, the papers' own use: "
             f"[{p18['short']}](https://doi.org/{p18['doi']}) is titled \"A global map of "
             "travel time to cities to assess inequalities in accessibility in 2015\".",
-            "- Weighting by population to count people beyond a travel time (resample the "
-            "population grid to this grid first; see the [guide](AGENTS.md)).",
+            "- Weighting by population to count people beyond a travel time (aggregate a "
+            "population count grid to this grid with a sum first; see the [guide](AGENTS.md)).",
             "- Not for planning one trip, nor for change between 2015 and 2019 (see the "
             "limitations).",
-            "- The sub-Saharan facility list behind the 2019 healthcare maps (Maina et al. "
-            "2019, [doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2), "
-            "named in MAP's record) is mirrored as a Portolan catalog: "
+            "- One source of the 2019 healthcare maps' destinations, which MAP's record says "
+            "\"augmented\" the OpenStreetMap (healthsites.io) and Google Maps facilities for "
+            "Africa, is the sub-Saharan public-sector list of Maina et al. (2019, "
+            "[doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2)), "
+            "mirrored as a Portolan catalog: "
             f"[ssa-health-facilities]({SSA_FACILITIES}).",
         ]
     return [
@@ -797,8 +799,9 @@ def limitations(cid: str) -> list[str]:
         "pixel holds it.",
         "- National borders slow the pixels they cross (MAP: \"national boundaries, which have "
         "the effect of imposing a travel time penalty\").",
-        "- Each pixel holds the nominal speed of the fastest mode in it (MAP: \"the fastest "
-        "travel mode intersecting the pixel being used\"), not an observed speed.",
+        "- Each value (minutes per metre) comes from the nominal speed of the fastest mode in "
+        "the pixel (MAP: \"the fastest travel mode intersecting the pixel being used\"), not "
+        "from an observed speed.",
         "- MAP's records publish no accuracy figures or uncertainty layers for these "
         "surfaces, and this mirror adds none.",
     ]
@@ -873,8 +876,11 @@ def collection_agents(c: dict, state: dict) -> str:
             f"- Point query: the catalog README's [recipe](../README.md#quick-start-travel-time-"
             f"from-one-village) samples one pixel per item at {v['name']}; it prints "
             f"{'; '.join(point_output(state))}.",
-            "- To weight by population, resample a population grid (for example WorldPop) to "
-            "this 30 arc-second grid first; the grids must share origin and pixel size.",
+            "- To weight by population, aggregate a population count grid (for example "
+            "WorldPop) to this 30 arc-second grid with a sum (`gdalwarp -r sum`, rasterio "
+            "`Resampling.sum`; convert a density grid to counts first), so the grids share "
+            "origin and pixel size. Nearest or average resampling loses most of the people; "
+            "check that the total is about the same before and after.",
         ]
     else:
         lines += [

@@ -68,7 +68,7 @@ Each item has a picture asset and a style: the surface in 10 classes over a grey
 - Every pixel has a value, the oceans included (0.00316 min/m, about 19 km/h, in the 2015 and motorized surfaces; 0.06 min/m, 1 km/h, in the walking surface). Mask water yourself if you need land only.
 - The 2015 surface declares no nodata value; the 2019 surfaces declare -9999 but no pixel holds it.
 - National borders slow the pixels they cross (MAP: "national boundaries, which have the effect of imposing a travel time penalty").
-- Each pixel holds the nominal speed of the fastest mode in it (MAP: "the fastest travel mode intersecting the pixel being used"), not an observed speed.
+- Each value (minutes per metre) comes from the nominal speed of the fastest mode in the pixel (MAP: "the fastest travel mode intersecting the pixel being used"), not from an observed speed.
 - MAP's records publish no accuracy figures or uncertainty layers for these surfaces, and this mirror adds none.
 
 ## Licence and provenance
