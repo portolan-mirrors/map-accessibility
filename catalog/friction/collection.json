@@ -1,0 +1,523 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json"
+  ],
+  "id": "friction",
+  "title": "MAP friction surfaces (travel speed)",
+  "description": "The Malaria Atlas Project's friction surfaces at 30 arc seconds (about 1 km): the minutes needed to cross one metre of each pixel, which the travel-time maps accumulate. One for 2015 ([Weiss et al. 2018](https://doi.org/10.1038/nature25181)) and a motorized and a walking-only one for 2019 ([Weiss et al. 2020](https://doi.org/10.1038/s41591-020-1059-1)). Three items, each a lossless COG. Read the [agent guide](AGENTS.md) before you query.",
+  "keywords": [
+    "accessibility",
+    "Malaria Atlas Project",
+    "MAP",
+    "global",
+    "1 km",
+    "30 arc seconds",
+    "friction surface",
+    "travel speed",
+    "roads",
+    "cost distance"
+  ],
+  "license": "CC-BY-3.0",
+  "providers": [
+    {
+      "name": "Malaria Atlas Project (MAP)",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://malariaatlas.org/project-resources/accessibility-to-healthcare/",
+      "description": "Produces the travel-time and friction surfaces (led by Daniel Weiss) and serves them from its GeoServer. MAP's page names its collaborators: the Institute for Disease Modelling, the University of Copenhagen, Google, the Joint Research Centre of the European Union and the University of Twente."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/map-accessibility",
+      "email": "nissim@radiant.earth",
+      "description": "Converts MAP's GeoTIFFs to lossless COGs and hosts them with the STAC items, item index, pictures and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -60.0,
+          180.0,
+          85.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2015-01-01T00:00:00Z",
+          "2019-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T14:47:46Z",
+  "sci:publications": [
+    {
+      "doi": "10.1038/nature25181",
+      "citation": "Weiss, D. J., Nelson, A., Gibson, H. S., Temperley, W., Peedell, S., Lieber, A., Hancher, M., Poyart, E., Belchior, S., Fullman, N., Mappin, B., Dalrymple, U., Rozier, J., Lucas, T. C. D., Howes, R. E., Tusting, L. S., Kang, S. Y., Cameron, E., Bisanzio, D., Battle, K. E., Bhatt, S. & Gething, P. W. (2018). A global map of travel time to cities to assess inequalities in accessibility in 2015. Nature 553, 333-336."
+    },
+    {
+      "doi": "10.1038/s41591-020-1059-1",
+      "citation": "Weiss, D. J., Nelson, A., Vargas-Ruiz, C. A., Gligorić, K., Bavadekar, S., Gabrilovich, E., Bertozzi-Villa, A., Rozier, J., Gibson, H. S., Shekel, T., Kamath, C., Lieber, A., Schulman, K., Shao, Y., Qarkaxhija, V., Nandi, A. K., Keddie, S. H., Rumisha, S., Amratia, P., Arambepola, R., Chestnutt, E. G., Millar, J. J., Symons, T. L., Cameron, E., Battle, K. E., Bhatt, S. & Gething, P. W. (2020). Global maps of travel time to healthcare facilities. Nature Medicine 26, 1835-1838."
+    }
+  ],
+  "item_assets": {
+    "data": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "The surface as a lossless COG (min/m)"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Malaria Atlas Project: travel time and friction surfaces"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Malaria Atlas Project: travel time and friction surfaces"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/3.0/",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 3.0 Unported (CC BY 3.0)"
+    },
+    {
+      "rel": "license",
+      "href": "https://malariaatlas.org/open-access-policy/",
+      "type": "text/html",
+      "title": "MAP open access policy (states CC BY 3.0 Unported for MAP's maps)"
+    },
+    {
+      "rel": "via",
+      "href": "https://malariaatlas.org/project-resources/accessibility-to-healthcare/",
+      "type": "text/html",
+      "title": "MAP project page: Accessibility to Healthcare (downloads)"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.1038/nature25181",
+      "type": "text/html",
+      "title": "Source paper: Weiss et al. (2018)"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.1038/s41591-020-1059-1",
+      "type": "text/html",
+      "title": "Source paper: Weiss et al. (2020)"
+    },
+    {
+      "rel": "related",
+      "href": "../travel-time/collection.json",
+      "type": "application/json",
+      "title": "MAP travel time to cities and to healthcare"
+    },
+    {
+      "rel": "item",
+      "href": "./friction-2015/friction-2015.json",
+      "type": "application/geo+json",
+      "title": "Friction surface, 2015"
+    },
+    {
+      "rel": "item",
+      "href": "./friction-motorized-2019/friction-motorized-2019.json",
+      "type": "application/geo+json",
+      "title": "Motorized friction surface, 2019"
+    },
+    {
+      "rel": "item",
+      "href": "./friction-walking-2019/friction-walking-2019.json",
+      "type": "application/geo+json",
+      "title": "Walking-only friction surface, 2019"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/map-accessibility/friction/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/map-accessibility",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/map-accessibility/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/map-accessibility",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "The three items of this collection, one row each, with absolute hrefs. Query this rather than crawling the item JSON.",
+      "file:size": 30999,
+      "file:checksum": "d50110a175dbd5ac2936b991a630fc6366cdc8"
+    },
+    "overview-friction-2015": {
+      "href": "./overview-friction-2015.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Picture: Friction surface, 2015, 10 classes",
+      "description": "The `friction-2015` data COG classed into 10 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent, and so is every pixel `travel-time-cities-2015` has no data for (the oceans), which the data COG gives a value. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "file:size": 80622935,
+      "file:checksum": "d501103977ca01b07cca808656a8b929bdb201",
+      "start_datetime": "2015-01-01T00:00:00Z",
+      "end_datetime": "2015-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        17400,
+        43200
+      ],
+      "proj:transform": [
+        0.008333333333333333,
+        0,
+        -180.0,
+        0,
+        -0.008333333333333333,
+        85.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "map:legend": [
+        {
+          "color": "#f0f921",
+          "label": "faster than 80 km/h"
+        },
+        {
+          "color": "#fca636",
+          "label": "50 to 80 km/h"
+        },
+        {
+          "color": "#f2844b",
+          "label": "30 to 50 km/h"
+        },
+        {
+          "color": "#e16462",
+          "label": "15 to 30 km/h"
+        },
+        {
+          "color": "#cc4778",
+          "label": "4.8 to 15 km/h"
+        },
+        {
+          "color": "#b12a90",
+          "label": "3 to 4.8 km/h"
+        },
+        {
+          "color": "#8f0da4",
+          "label": "1.5 to 3 km/h"
+        },
+        {
+          "color": "#6a00a8",
+          "label": "0.96 to 1.5 km/h"
+        },
+        {
+          "color": "#41049d",
+          "label": "0.4 to 0.96 km/h"
+        },
+        {
+          "color": "#0d0887",
+          "label": "slower than 0.4 km/h"
+        }
+      ]
+    },
+    "overview-friction-motorized-2019": {
+      "href": "./overview-friction-motorized-2019.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview"
+      ],
+      "title": "Picture: Motorized friction surface, 2019, 10 classes",
+      "description": "The `friction-motorized-2019` data COG classed into 10 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent, and so is every pixel `travel-time-healthcare-motorized-2019` has no data for (the oceans), which the data COG gives a value. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "file:size": 85703245,
+      "file:checksum": "d501109fa722ff758b77bc821a028abd0493ab",
+      "start_datetime": "2019-01-01T00:00:00Z",
+      "end_datetime": "2019-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        17400,
+        43200
+      ],
+      "proj:transform": [
+        0.008333333333333333,
+        0,
+        -180.0,
+        0,
+        -0.008333333333333333,
+        85.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "map:legend": [
+        {
+          "color": "#f0f921",
+          "label": "faster than 80 km/h"
+        },
+        {
+          "color": "#fca636",
+          "label": "50 to 80 km/h"
+        },
+        {
+          "color": "#f2844b",
+          "label": "30 to 50 km/h"
+        },
+        {
+          "color": "#e16462",
+          "label": "15 to 30 km/h"
+        },
+        {
+          "color": "#cc4778",
+          "label": "4.8 to 15 km/h"
+        },
+        {
+          "color": "#b12a90",
+          "label": "3 to 4.8 km/h"
+        },
+        {
+          "color": "#8f0da4",
+          "label": "1.5 to 3 km/h"
+        },
+        {
+          "color": "#6a00a8",
+          "label": "0.96 to 1.5 km/h"
+        },
+        {
+          "color": "#41049d",
+          "label": "0.4 to 0.96 km/h"
+        },
+        {
+          "color": "#0d0887",
+          "label": "slower than 0.4 km/h"
+        }
+      ]
+    },
+    "overview-friction-walking-2019": {
+      "href": "./overview-friction-walking-2019.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview"
+      ],
+      "title": "Picture: Walking-only friction surface, 2019, 10 classes",
+      "description": "The `friction-walking-2019` data COG classed into 10 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent, and so is every pixel `travel-time-healthcare-walking-2019` has no data for (the oceans), which the data COG gives a value. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "file:size": 69357166,
+      "file:checksum": "d50110737a30403d963e8f951582676e4739a5",
+      "start_datetime": "2019-01-01T00:00:00Z",
+      "end_datetime": "2019-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        17400,
+        43200
+      ],
+      "proj:transform": [
+        0.008333333333333333,
+        0,
+        -180.0,
+        0,
+        -0.008333333333333333,
+        85.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "map:legend": [
+        {
+          "color": "#f0f921",
+          "label": "faster than 80 km/h"
+        },
+        {
+          "color": "#fca636",
+          "label": "50 to 80 km/h"
+        },
+        {
+          "color": "#f2844b",
+          "label": "30 to 50 km/h"
+        },
+        {
+          "color": "#e16462",
+          "label": "15 to 30 km/h"
+        },
+        {
+          "color": "#cc4778",
+          "label": "4.8 to 15 km/h"
+        },
+        {
+          "color": "#b12a90",
+          "label": "3 to 4.8 km/h"
+        },
+        {
+          "color": "#8f0da4",
+          "label": "1.5 to 3 km/h"
+        },
+        {
+          "color": "#6a00a8",
+          "label": "0.96 to 1.5 km/h"
+        },
+        {
+          "color": "#41049d",
+          "label": "0.4 to 0.96 km/h"
+        },
+        {
+          "color": "#0d0887",
+          "label": "slower than 0.4 km/h"
+        }
+      ]
+    },
+    "style-friction-2015": {
+      "href": "./styles/friction-2015.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Map: Friction surface, 2015",
+      "description": "MapLibre style: the picture of `friction-2015` over a grey basemap, in MAP's colours. The legend is in the picture asset's `map:legend` and the collection README.",
+      "file:size": 2114,
+      "file:checksum": "d501100bce51ee3d7929998c18e8144a8afa53"
+    },
+    "style-friction-motorized-2019": {
+      "href": "./styles/friction-motorized-2019.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Map: Motorized friction surface, 2019",
+      "description": "MapLibre style: the picture of `friction-motorized-2019` over a grey basemap, in MAP's colours. The legend is in the picture asset's `map:legend` and the collection README.",
+      "file:size": 2154,
+      "file:checksum": "d501107656fe584ff73025dc02f61cb0b25f0d"
+    },
+    "style-friction-walking-2019": {
+      "href": "./styles/friction-walking-2019.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Map: Walking-only friction surface, 2019",
+      "description": "MapLibre style: the picture of `friction-walking-2019` over a grey basemap, in MAP's colours. The legend is in the picture asset's `map:legend` and the collection README.",
+      "file:size": 2156,
+      "file:checksum": "d50110b69145e3127abe5696fbe87c50c66224"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Friction surface, 2015 over South and Southeast Asia",
+      "description": "1024 x 683 px PNG: the default picture over Esri's World Light Gray canvas in Web Mercator, rendered by `tools/make_thumbnail.py`.",
+      "file:size": 416677,
+      "file:checksum": "d5011010179c1feba513dedfd3fcf95f2e8b22"
+    }
+  }
+}

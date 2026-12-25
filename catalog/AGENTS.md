@@ -1,37 +1,37 @@
-# AGENTS.md — Example Catalog
+# Malaria Atlas Project: travel time and friction surfaces: agent guide
 
-Guidance for AI agents and automated clients working with this catalog.
+Every claim here is quoted from MAP's metadata or the papers, or measured from the files. Read a collection's guide for what differs there.
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+## Layout
 
-## What this catalog holds
+Two collections, `travel-time` and `friction`, three items each. An item has a `data` asset, a lossless COG at `<collection>/<item>/<item>.tif`, and a `visual` asset, its RGBA picture (`<collection>/overview-<item>.tif`, for maps only; the item's `renders` draws it, and its `map:legend` lists the classes). Each collection has an `items.parquet` index and lists the pictures again. Every href is under `https://data.source.coop/portolan-mirrors/map-accessibility/` (CORS `*`, range requests).
 
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
+All six items (DuckDB cannot glob over HTTPS, so list the files):
 
-## How to read it
+```sql
+SELECT collection, id, "map:reference_year" AS year, "sci:doi" AS doi,
+       assets.data.href AS href
+FROM read_parquet([
+  'https://data.source.coop/portolan-mirrors/map-accessibility/travel-time/items.parquet',
+  'https://data.source.coop/portolan-mirrors/map-accessibility/friction/items.parquet'
+])
+ORDER BY collection, id;
+```
 
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
+## Grid and CRS
 
-## Join keys
+EPSG:4326, 43200 x 17400 pixels of 1/120 degree, from -180 to 180 longitude and -60 to 85 latitude, the same grid in all six files. A pixel is about 0.93 km wide at the equator and narrows with the cosine of latitude. MAP's travel times already account for that; do not reproject before reading values.
 
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
+## Values
 
-## Quirks that produce silently wrong answers
+- `travel-time` items: minutes to the nearest city or hospital/clinic. Oceans and the oceans are nodata -9999. The 2015 cities file is int32, the others float32.
+- `friction` items: minutes to cross one metre; km/h = 0.06 / value. Valid everywhere, oceans included.
+- Read with `masked=True` (rasterio) so -9999 never enters a mean.
 
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
+## Point and window reads
 
-## Structure
+A point or window read fetches only the tiles it needs. The [README](README.md) reads one village's pixel from each travel-time item; each collection README reads a window around Kathmandu from each of its items.
 
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+## Provenance and sync
+
+State: [https://data.source.coop/portolan-mirrors/map-accessibility/sync/state.json](https://data.source.coop/portolan-mirrors/map-accessibility/sync/state.json) holds the hashes of MAP's metadata documents, each GeoTIFF's SHA-256 and header, each COG's size, MD5 and statistics, and the picture records. `file:checksum` is the MD5 of the hosted file as a multihash. Licence: CC BY 3.0 Unported (see the README for the CC BY 4.0 that Earth Engine lists).

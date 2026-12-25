@@ -1,0 +1,77 @@
+{
+  "version": 8,
+  "name": "Travel time to cities, 2015",
+  "metadata": {
+    "portolan:description": "Travel time to cities, 2015, from the collection's RGBA picture of `travel-time-cities-2015` (9 classes in MAP's colours, min; legend in `map:legend`). The picture is at the data's full 30 arc-second resolution with internal overviews, so the map is sharp at every zoom. Nodata is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+    "map:legend": [
+      {
+        "color": "#effbe6",
+        "label": "under 15 min"
+      },
+      {
+        "color": "#e0f8ce",
+        "label": "15 min to 30 min"
+      },
+      {
+        "color": "#c0f09c",
+        "label": "30 min to 1 h"
+      },
+      {
+        "color": "#ceca74",
+        "label": "1 h to 2 h"
+      },
+      {
+        "color": "#dba54d",
+        "label": "2 h to 3 h"
+      },
+      {
+        "color": "#c8784c",
+        "label": "3 h to 6 h"
+      },
+      {
+        "color": "#a11f4a",
+        "label": "6 h to 12 h"
+      },
+      {
+        "color": "#420759",
+        "label": "12 h to 1 d"
+      },
+      {
+        "color": "#00030f",
+        "label": "1 d or more"
+      }
+    ]
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "map": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/map-accessibility/travel-time/overview-travel-time-cities-2015.tif",
+      "attribution": "Malaria Atlas Project, Weiss et al. (2018) (CC BY 3.0)"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "map",
+      "type": "raster",
+      "source": "map",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.9
+      }
+    }
+  ]
+}

@@ -30,45 +30,95 @@ One canonical home per fact. If a value like a color, URL, or policy line exists
 
 ## This Repository
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The tools and the tracked metadata of a Portolan catalog of the Malaria Atlas
+Project's six global accessibility surfaces (travel time to cities 2015,
+travel time to healthcare 2019 motorized and walking-only, and the three
+friction surfaces), published to Source Cooperative at
+`s3://portolan-mirrors/map-accessibility` and served at
+<https://data.source.coop/portolan-mirrors/map-accessibility/catalog.json>.
+Tracking issue: [portolan-data#129](https://github.com/portolan-sdi/portolan-data/issues/129).
+Contact: nissim@radiant.earth.
 
-### The publish boundary
+MAP serves each surface as a zip that its GeoServer builds on request, with
+no range requests, so this mirror hosts its own copies: one lossless COG per
+surface and one classed RGBA picture per surface, about 4 GB in all.
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+### Edit the generator, not its output
 
-### Data never enters git
+`tools/build_catalog.py` writes every STAC object, every `README.md` and
+`AGENTS.md` under `catalog/`, and the styles. Nothing under `catalog/` is
+hand-written. The collections, the surfaces, the papers, MAP's colour ramps,
+the class breaks, the thumbnail frames and the documented village live in
+`tools/surfaces.json`; `tools/palettes.py` turns the ramps into classes.
+Item JSON and `items.parquet` are git-ignored: built and published, never
+committed. Thumbnails and `catalog/_assets/icon.png` (`tools/make_icon.py`)
+are tracked.
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+### State
 
-### The conformance allow-list
+`work/state/state.json` holds the hashes of MAP's CSW and WCS documents, each
+GeoTIFF's SHA-256, zip member and header, each COG's size, MD5, header and
+statistics, the picture records, the thumbnails, and the outputs of the two
+documented recipes. It is published at `sync/state.json`.
+`tools/build_catalog.py --from-published` rebuilds the tree from it, with no
+download. Never hand-edit it.
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
+The build refuses a state whose picture, thumbnail or recipe output no longer
+matches its COG, palette or frame. After changing a palette or a frame in
+`tools/surfaces.json`, run `tools/sync.py` (CI: the sync workflow with
+force); it redraws only what changed.
 
-### Published agent guides
+If MAP's project page stops linking a mirrored surface, `tools/sync.py` stops
+with an error and the sync opens an issue. A download MAP adds is reported
+in the run summary (`unmirrored_resources`) and left out until
+`tools/surfaces.json` describes it.
 
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
+### Rebuilding by hand
 
-### The links back to this repository
+```bash
+.venv/bin/python tools/sync.py --zips work/src --keep   # from zips already in work/src
+.venv/bin/python tools/sync.py --full                   # download and hash every zip
+```
 
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
+It needs GDAL's command-line tools (`gdalbuildvrt`, `gdal_translate`,
+`gdalwarp`), about 15 GB of disk, and MAP's server: download the zips one at
+a time.
 
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+### Publishing
+
+CI publishes: `.github/workflows/sync.yml` (weekly; data, catalog, state) and
+`.github/workflows/publish.yml` (every push to main while it is the tip;
+catalog only), both with the org's OIDC role. To publish by hand from the VM:
+
+```bash
+.venv/bin/python tools/upload_data.py --via-proxy --confirm \
+  && .venv/bin/python tools/publish.py --via-proxy --confirm \
+  && .venv/bin/python tools/publish_state.py --via-proxy --confirm
+```
+
+`--via-proxy` writes through the data.source.coop gateway with the AWS
+profile `source-coop-proxy` (`credential_process = source-coop creds`). Do
+not export `source-coop creds` into the shell: exported keys override the
+profile. Order matters: data, then catalog, then state. `tools/publish.py`
+and `tools/upload_data.py` run `tools/preflight.py` first and never delete.
+This repository does not use `portolan push`.
+
+### Validation
+
+`python3 tests/run_all.py` after a build. `tests/test_doc_queries.py` runs the
+documented queries against the published files and compares their output with
+the docs.
+
+### Upstream facts that are easy to get wrong
+
+- MAP's file names and page date the healthcare surfaces 2020 (the paper);
+  their reference year is 2019 (MAP's records: "nominal year 2019",
+  facilities "extracted in mid-2019").
+- The friction surfaces cover the oceans (0.00316 min/m, or 0.06 in the
+  walking surface); the 2015 friction GeoTIFF declares no nodata, and carries
+  partial statistics that `tools/convert.py` replaces.
+- The 2015 cities surface is int32; the others are float32.
+- Licence: MAP's open access policy says CC BY 3.0 Unported; Google Earth
+  Engine lists the same surfaces as CC BY 4.0. This mirror follows MAP.
+- Zips have no ETag or Last-Modified and are rebuilt (new timestamps) on
+  every request: hash the GeoTIFF member, never the zip.

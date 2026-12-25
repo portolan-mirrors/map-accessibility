@@ -1,0 +1,81 @@
+{
+  "version": 8,
+  "name": "Walking-only friction surface, 2019",
+  "metadata": {
+    "portolan:description": "Walking-only friction surface, 2019, from the collection's RGBA picture of `friction-walking-2019` (10 classes in MAP's colours, min/m; legend in `map:legend`). The picture is at the data's full 30 arc-second resolution with internal overviews, so the map is sharp at every zoom. Nodata is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+    "map:legend": [
+      {
+        "color": "#f0f921",
+        "label": "faster than 80 km/h"
+      },
+      {
+        "color": "#fca636",
+        "label": "50 to 80 km/h"
+      },
+      {
+        "color": "#f2844b",
+        "label": "30 to 50 km/h"
+      },
+      {
+        "color": "#e16462",
+        "label": "15 to 30 km/h"
+      },
+      {
+        "color": "#cc4778",
+        "label": "4.8 to 15 km/h"
+      },
+      {
+        "color": "#b12a90",
+        "label": "3 to 4.8 km/h"
+      },
+      {
+        "color": "#8f0da4",
+        "label": "1.5 to 3 km/h"
+      },
+      {
+        "color": "#6a00a8",
+        "label": "0.96 to 1.5 km/h"
+      },
+      {
+        "color": "#41049d",
+        "label": "0.4 to 0.96 km/h"
+      },
+      {
+        "color": "#0d0887",
+        "label": "slower than 0.4 km/h"
+      }
+    ]
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "map": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/map-accessibility/friction/overview-friction-walking-2019.tif",
+      "attribution": "Malaria Atlas Project, Weiss et al. (2020) (CC BY 3.0)"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "map",
+      "type": "raster",
+      "source": "map",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.9
+      }
+    }
+  ]
+}
