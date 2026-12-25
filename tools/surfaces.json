@@ -1,0 +1,202 @@
+{
+  "papers": {
+    "weiss2018": {
+      "doi": "10.1038/nature25181",
+      "short": "Weiss et al. (2018)",
+      "citation": "Weiss, D. J., Nelson, A., Gibson, H. S., Temperley, W., Peedell, S., Lieber, A., Hancher, M., Poyart, E., Belchior, S., Fullman, N., Mappin, B., Dalrymple, U., Rozier, J., Lucas, T. C. D., Howes, R. E., Tusting, L. S., Kang, S. Y., Cameron, E., Bisanzio, D., Battle, K. E., Bhatt, S. & Gething, P. W. (2018). A global map of travel time to cities to assess inequalities in accessibility in 2015. Nature 553, 333-336."
+    },
+    "weiss2020": {
+      "doi": "10.1038/s41591-020-1059-1",
+      "short": "Weiss et al. (2020)",
+      "citation": "Weiss, D. J., Nelson, A., Vargas-Ruiz, C. A., Gligorić, K., Bavadekar, S., Gabrilovich, E., Bertozzi-Villa, A., Rozier, J., Gibson, H. S., Shekel, T., Kamath, C., Lieber, A., Schulman, K., Shao, Y., Qarkaxhija, V., Nandi, A. K., Keddie, S. H., Rumisha, S., Amratia, P., Arambepola, R., Chestnutt, E. G., Millar, J. J., Symons, T. L., Cameron, E., Battle, K. E., Bhatt, S. & Gething, P. W. (2020). Global maps of travel time to healthcare facilities. Nature Medicine 26, 1835-1838."
+    }
+  },
+  "collections": [
+    {
+      "id": "travel-time",
+      "title": "MAP travel time to cities and to healthcare",
+      "palette": "travel-time",
+      "default": "travel-time-cities-2015",
+      "frame": [
+        20,
+        2,
+        80,
+        "Africa"
+      ]
+    },
+    {
+      "id": "friction",
+      "title": "MAP friction surfaces (travel speed)",
+      "palette": "friction",
+      "default": "friction-2015",
+      "frame": [
+        96,
+        24,
+        50,
+        "South and Southeast Asia"
+      ]
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "travel-time-cities-2015",
+      "collection": "travel-time",
+      "resource": "2015_accessibility_to_cities_v1.0",
+      "short": "Travel time to cities, 2015",
+      "paper": "weiss2018",
+      "year": 2015,
+      "mode": "fastest",
+      "target": "cities",
+      "map_label": "Travel time to cities",
+      "map_year": "2018"
+    },
+    {
+      "id": "travel-time-healthcare-motorized-2019",
+      "collection": "travel-time",
+      "resource": "2020_motorized_travel_time_to_healthcare",
+      "short": "Motorized travel time to healthcare, 2019",
+      "paper": "weiss2020",
+      "year": 2019,
+      "mode": "motorized",
+      "target": "healthcare",
+      "map_label": "Motorized travel time to healthcare",
+      "map_year": "2020"
+    },
+    {
+      "id": "travel-time-healthcare-walking-2019",
+      "collection": "travel-time",
+      "resource": "2020_walking_only_travel_time_to_healthcare",
+      "short": "Walking-only travel time to healthcare, 2019",
+      "paper": "weiss2020",
+      "year": 2019,
+      "mode": "walking",
+      "target": "healthcare",
+      "map_label": "Walking-only travel time to healthcare",
+      "map_year": "2020"
+    },
+    {
+      "id": "friction-2015",
+      "collection": "friction",
+      "resource": "2015_friction_surface_v1_Decompressed",
+      "short": "Friction surface, 2015",
+      "paper": "weiss2018",
+      "year": 2015,
+      "mode": "fastest",
+      "map_label": "Friction surface",
+      "map_year": "2018",
+      "mask": "travel-time-cities-2015"
+    },
+    {
+      "id": "friction-motorized-2019",
+      "collection": "friction",
+      "resource": "2020_motorized_friction_surface",
+      "short": "Motorized friction surface, 2019",
+      "paper": "weiss2020",
+      "year": 2019,
+      "mode": "motorized",
+      "map_label": "Motorized friction surface",
+      "map_year": "2020",
+      "mask": "travel-time-healthcare-motorized-2019"
+    },
+    {
+      "id": "friction-walking-2019",
+      "collection": "friction",
+      "resource": "2020_walking_only_friction_surface",
+      "short": "Walking-only friction surface, 2019",
+      "paper": "weiss2020",
+      "year": 2019,
+      "mode": "walking",
+      "map_label": "Walking-only friction surface",
+      "map_year": "2020",
+      "mask": "travel-time-healthcare-walking-2019"
+    }
+  ],
+  "palettes": {
+    "travel-time": {
+      "unit": "min",
+      "source": "MAP's GeoServer style RASTER_2015_accessibility_to_cities_v1.0 (also RASTER_2020_Travel_Times): a ramp through 0 min #ffffff, 60 #c0f09c, 180 #dba54d, 720 #a11f4a, 1440 #420759, 20160 #00030f",
+      "ramp": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          60,
+          "#c0f09c"
+        ],
+        [
+          180,
+          "#dba54d"
+        ],
+        [
+          720,
+          "#a11f4a"
+        ],
+        [
+          1440,
+          "#420759"
+        ],
+        [
+          20160,
+          "#00030f"
+        ]
+      ],
+      "edges": [
+        15,
+        30,
+        60,
+        120,
+        180,
+        360,
+        720,
+        1440
+      ],
+      "top": 1000000
+    },
+    "friction": {
+      "unit": "min/m",
+      "source": "MAP's GeoServer style RASTER_2015_friction_surface_v1 runs from #FFFF00 (fastest) to #800080 (0.08 min/m); the classes keep that direction (fast yellow, slow purple) with the colours of matplotlib's plasma colormap, reversed",
+      "ramp": [
+        [
+          0,
+          "#ffff00"
+        ],
+        [
+          1,
+          "#800080"
+        ]
+      ],
+      "edges": [
+        0.00075,
+        0.0012,
+        0.002,
+        0.004,
+        0.0125,
+        0.02,
+        0.04,
+        0.0625,
+        0.15
+      ],
+      "top": 1000,
+      "colors": [
+        "#f0f921",
+        "#fca636",
+        "#f2844b",
+        "#e16462",
+        "#cc4778",
+        "#b12a90",
+        "#8f0da4",
+        "#6a00a8",
+        "#41049d",
+        "#0d0887"
+      ]
+    }
+  },
+  "village": {
+    "name": "Shimshal",
+    "description": "Village in northern Pakistan",
+    "source": "https://en.wikipedia.org/wiki/Shimshal",
+    "lon": 75.326,
+    "lat": 36.4366
+  }
+}
