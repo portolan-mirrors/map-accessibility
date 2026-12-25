@@ -10,7 +10,8 @@ MAP's network calls are replaced by stubs that answer from the current state:
    new metadata is republished);
 3. a surface MAP's page no longer links stops the run;
 4. a last full check from an earlier quarter: every zip is hashed, the date
-   advances, and only the state changes (nothing is rebuilt).
+   advances, and only the state changes (nothing is rebuilt);
+5. the same from ``--zips``: the date does not advance.
 
 Needs a built state (work/state/state.json) and the thumbnails it records.
 The real state file and the catalog are never written.
@@ -110,6 +111,24 @@ if (s4["changed"] or not s4["state_changed"] or calls["download"] != len(resourc
     failures.append(f"an overdue full check: {s4}, downloads {calls['download']}")
 else:
     print("ok  overdue full check: all zips hashed, only the state's date advances")
+
+calls["download"] = 0
+with tempfile.TemporaryDirectory() as zips:
+    for r in resources:
+        (Path(zips) / f"{r}.zip").write_bytes(b"")
+    real_extract = upstream.extract
+    upstream.extract = lambda path, _dir: dict(
+        STATE["surfaces"][next(s["id"] for s in bc.surfaces()
+                               if s["resource"] == Path(path).stem)]["source"],
+        path=str(path))
+    try:
+        s5 = run(STATE["metadata"], STATE["page"], ["--zips", zips], state=old)
+    finally:
+        upstream.extract = real_extract
+if s5["_state"].get("full_checked") != "2000-01-01" or calls["download"]:
+    failures.append(f"a --zips run completed a full check: {s5['_state'].get('full_checked')}")
+else:
+    print("ok  a run from --zips leaves the full check due")
 
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))

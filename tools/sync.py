@@ -24,7 +24,8 @@ Every zip is also downloaded and hashed when the metadata is unchanged
 (``--full``), and whenever the state's ``full_checked`` date is before the
 start of the current quarter, so a quarterly check that fails is retried by
 the next run until one completes. A completed check records its date; when it
-found nothing else, only the state changes and nothing is rebuilt.
+found nothing else, only the state changes and nothing is rebuilt. A run
+from ``--zips`` never completes a full check.
 ``--force`` also reconverts every surface and redraws every derivative.
 
 Writes ``work/sync/summary.json`` and, under GitHub Actions, the step outputs
@@ -214,7 +215,9 @@ def main() -> int:
             redrawn.append(f"thumbnail/{c['id']}")
 
     unmirrored = sorted(set(page) - set(resources))
-    if len(checked) == len(surfaces):
+    # Only a run that downloaded every GeoTIFF from MAP completes a full check:
+    # zips kept from an earlier run (--zips) may be out of date.
+    if not args.zips and len(checked) == len(surfaces):
         state["full_checked"] = today.isoformat()
     changed = bool(meta_changed or converted or redrawn or recomputed or not prev)
     state_changed = changed or state.get("full_checked") != prev.get("full_checked")
