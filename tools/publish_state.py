@@ -2,9 +2,11 @@
 """Upload the state the published catalog was built from.
 
 Writes work/state/state.json to <write_prefix>/sync/state.json, beside
-the catalog: the zips, COGs, tables and class lists of every item, the
-overviews and the thumbnails. tools/check_upstream.py compares LANDFIRE's
-download page and zip headers with it, and tools/build_catalog.py
+the catalog: the hashes of MAP's page, CSW and WCS documents, each
+GeoTIFF's SHA-256 and each COG's size, MD5, header and statistics, the
+picture and thumbnail records, the village values, the recipe outputs and
+the date of the last full check. tools/sync.py --from-published compares
+MAP's current documents and GeoTIFFs with it, and tools/build_catalog.py
 --from-published rebuilds the tree from it. Run it only after
 tools/upload_data.py and tools/publish.py --confirm succeeded: the state must
 never describe files the bucket does not hold.

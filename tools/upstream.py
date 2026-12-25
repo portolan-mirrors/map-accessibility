@@ -21,6 +21,7 @@ Every call here is anonymous.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import re
 import sys
@@ -61,7 +62,9 @@ def get(url: str, attempts: int = 5, timeout: int = 120) -> bytes:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
-        except OSError as exc:
+        # IncompleteRead (a dropped chunked response) is an HTTPException,
+        # not an OSError.
+        except (OSError, http.client.HTTPException) as exc:
             if attempt == attempts:
                 raise SystemExit(f"cannot read {url}: {exc}")
             time.sleep(2 ** attempt)
@@ -132,7 +135,9 @@ def download(resource: str, src_dir: Path, extract_dir: Path, attempts: int = 4)
                 raise OSError(f"{resource}: the response is not a zip ({ctype})")
             tmp.replace(dest)
             break
-        except OSError as exc:
+        # IncompleteRead (a dropped chunked response) is an HTTPException,
+        # not an OSError.
+        except (OSError, http.client.HTTPException) as exc:
             if attempt == attempts:
                 raise SystemExit(f"cannot download {resource}: {exc}")
             time.sleep(30 * attempt)

@@ -8,7 +8,9 @@ MAP's network calls are replaced by stubs that answer from the current state:
 2. a changed CSW hash with an unchanged GeoTIFF: every zip is fetched and
    hashed, nothing is converted or redrawn, and the run reports a change (the
    new metadata is republished);
-3. a surface MAP's page no longer links stops the run.
+3. a surface MAP's page no longer links stops the run;
+4. a last full check from an earlier quarter: every zip is hashed, the date
+   advances, and only the state changes (nothing is rebuilt).
 
 Needs a built state (work/state/state.json) and the thumbnails it records.
 The real state file and the catalog are never written.
@@ -28,7 +30,11 @@ import make_overview  # noqa: E402
 import sync  # noqa: E402
 import upstream  # noqa: E402
 
-STATE = json.loads(bc.STATE_FILE.read_text())
+import datetime as dt  # noqa: E402
+
+TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()
+# Tests 1-3 start from a state whose full check is current.
+STATE = dict(json.loads(bc.STATE_FILE.read_text()), full_checked=TODAY)
 failures = []
 calls = {"download": 0}
 
@@ -37,11 +43,11 @@ def boom(*_a, **_k):
     raise AssertionError("must not run")
 
 
-def run(meta: dict, page: list[str], argv: list[str]) -> dict:
+def run(meta: dict, page: list[str], argv: list[str], state: dict = STATE) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         state_file = tmp / "state.json"
-        state_file.write_text(json.dumps(STATE))
+        state_file.write_text(json.dumps(state))
         saved = (sync.SRC, sync.EXTRACT, sync.DATA, bc.STATE_DIR, bc.STATE_FILE, sync.SUMMARY, bc.build, upstream.metadata,
                  upstream.page_resources, upstream.download, convert.convert,
                  make_overview.build, sys.argv)
@@ -65,7 +71,8 @@ def run(meta: dict, page: list[str], argv: list[str]) -> dict:
         sys.argv = ["sync.py", *argv]
         try:
             sync.main()
-            return json.loads(sync.SUMMARY.read_text())
+            return dict(json.loads(sync.SUMMARY.read_text()),
+                        _state=json.loads(state_file.read_text()))
         finally:
             (sync.SRC, sync.EXTRACT, sync.DATA, bc.STATE_DIR, bc.STATE_FILE, sync.SUMMARY, bc.build, upstream.metadata,
              upstream.page_resources, upstream.download, convert.convert,
@@ -93,6 +100,16 @@ try:
     failures.append("a surface missing from MAP's page did not stop the run")
 except SystemExit as exc:
     print(f"ok  a surface missing from the page stops the run ({str(exc)[:60]}...)")
+
+calls["download"] = 0
+old = dict(STATE, full_checked="2000-01-01")
+s4 = run(STATE["metadata"], STATE["page"], [], state=old)
+if (s4["changed"] or not s4["state_changed"] or calls["download"] != len(resources)
+        or s4["_state"].get("full_checked") != TODAY
+        or s4["_state"].get("synced") != STATE.get("synced")):
+    failures.append(f"an overdue full check: {s4}, downloads {calls['download']}")
+else:
+    print("ok  overdue full check: all zips hashed, only the state's date advances")
 
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))

@@ -79,23 +79,19 @@ jobs:
           sudo apt-get install -y -qq gdal-bin
           gdal_translate --version
 
-      # The scheduled run on the first Monday of January, April, July and
-      # October hashes every zip even when MAP's metadata is unchanged.
+      # sync.py also hashes every zip when the published state's last full
+      # check is from an earlier quarter, so a failed quarterly check is
+      # retried every week until one completes.
       - name: Detect changes and rebuild
         id: detect
         env:
           FULL: ${{ inputs.full && 'true' || 'false' }}
           FORCE: ${{ inputs.force && 'true' || 'false' }}
-          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           flags=()
           if [ "$FORCE" = "true" ]; then flags+=(--force); fi
           if [ "$FULL" = "true" ]; then flags+=(--full); fi
-          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%d)" -le 7 ] \
-             && [[ "$(date -u +%m)" =~ ^(01|04|07|10)$ ]]; then
-            flags+=(--full)
-          fi
           python tools/sync.py --from-published "${flags[@]}"
           df -h .
 
@@ -113,7 +109,7 @@ jobs:
       # during a long sync stops here, before any upload. The commit job
       # repeats the check for changes that land after this point.
       - name: Check the run still builds the current main
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        if: steps.detect.outputs.state_changed == 'true' && !inputs.dry_run
         env:
           SYNC_SHA: ${{ github.sha }}
           REF: ${{ github.ref }}
@@ -133,7 +129,7 @@ jobs:
           fi
 
       - name: Assume the Source Cooperative write role
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        if: steps.detect.outputs.state_changed == 'true' && !inputs.dry_run
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
@@ -176,10 +172,11 @@ jobs:
         run: python tools/publish.py --confirm
 
       # Last: until this succeeds the next run sees the old state and
-      # rebuilds again, so a failure anywhere above is retried. A failure
+      # rebuilds again, so a failure anywhere above is retried. A completed
+      # quarterly check that found nothing changes only the state. A failure
       # part way through is caught by the verify job's drift check.
       - name: Advance the sync state
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        if: steps.detect.outputs.state_changed == 'true' && !inputs.dry_run
         run: python tools/publish_state.py --confirm
 
   # Commits the tracked files the rebuild rewrote (collections, READMEs,

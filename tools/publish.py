@@ -502,7 +502,10 @@ def main() -> int:
     # The tree must be complete and its local data must match its metadata,
     # or a fresh checkout or a stale overview could be published.
     from preflight import problems
-    found = problems(ROOT / config["publish_dir"], ROOT / "work" / "state")
+    # The pictures are uploaded by upload_data.py and live in the data dir,
+    # not the publish dir; preflight checks them there when they are present.
+    data_dir = ROOT / config["data_dir"] if config.get("data_dir") else None
+    found = problems(ROOT / config["publish_dir"], ROOT / "work" / "state", data_dir)
     if found:
         print("refusing to publish:", file=sys.stderr)
         for problem in found:

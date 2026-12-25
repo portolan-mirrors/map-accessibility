@@ -20,12 +20,16 @@ A derivative that is stale while its COG is not on disk (a CI run after a
 palette change) is drawn from the published COG, downloaded and checked
 against its MD5.
 
-``--full`` downloads and hashes every zip even when the metadata is
-unchanged (the quarterly run). ``--force`` also reconverts every surface and
-redraws every derivative.
+Every zip is also downloaded and hashed when the metadata is unchanged
+(``--full``), and whenever the state's ``full_checked`` date is before the
+start of the current quarter, so a quarterly check that fails is retried by
+the next run until one completes. A completed check records its date; when it
+found nothing else, only the state changes and nothing is rebuilt.
+``--force`` also reconverts every surface and redraws every derivative.
 
-Writes ``work/sync/summary.json`` and, under GitHub Actions, the step output
-``changed=true|false``.
+Writes ``work/sync/summary.json`` and, under GitHub Actions, the step outputs
+``changed=true|false`` (the tree was rebuilt) and ``state_changed=true|false``
+(the state must be published).
 
     python tools/sync.py --zips work/src    # first build, from zips already on disk
     python tools/sync.py --from-published   # CI, weekly
@@ -99,6 +103,10 @@ def village_value(path: Path, md5: str) -> dict:
     return {"value": value, "cog_md5": md5}
 
 
+def quarter_start(day: dt.date) -> dt.date:
+    return dt.date(day.year, 3 * ((day.month - 1) // 3) + 1, 1)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from-published", action="store_true")
@@ -134,9 +142,11 @@ def main() -> int:
     meta_changed = sorted(r for r in resources if prev.get("metadata", {}).get(r) != meta[r])
     new = sorted(s["id"] for s in surfaces if s["id"] not in prev.get("surfaces", {}))
 
+    today = dt.datetime.now(dt.timezone.utc).date()
+    full_due = prev.get("full_checked", "") < quarter_start(today).isoformat()
     converted: list[str] = []
     checked: list[str] = []
-    if args.force or args.full or meta_changed or new:
+    if args.force or args.full or full_due or meta_changed or new:
         for s in surfaces:
             if args.zips:
                 info = upstream.extract(args.zips / f"{s['resource']}.zip", EXTRACT)
@@ -204,17 +214,23 @@ def main() -> int:
             redrawn.append(f"thumbnail/{c['id']}")
 
     unmirrored = sorted(set(page) - set(resources))
+    if len(checked) == len(surfaces):
+        state["full_checked"] = today.isoformat()
     changed = bool(meta_changed or converted or redrawn or recomputed or not prev)
-    summary = {"metadata_changed": meta_changed, "new_surfaces": new, "checked": checked,
+    state_changed = changed or state.get("full_checked") != prev.get("full_checked")
+    summary = {"metadata_changed": meta_changed, "new_surfaces": new, "full_due": full_due,
+               "checked": checked,
                "converted": converted, "redrawn": redrawn, "recomputed": recomputed,
-               "unmirrored_resources": unmirrored, "changed": changed}
+               "unmirrored_resources": unmirrored, "changed": changed,
+               "state_changed": state_changed}
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     SUMMARY.write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     bc.STATE_DIR.mkdir(parents=True, exist_ok=True)
     if not changed:
         print("no change upstream; nothing rebuilt")
-        bc.STATE_FILE.write_text(json.dumps(prev, indent=1, sort_keys=True) + "\n")
+        keep = dict(prev, full_checked=state["full_checked"]) if state_changed else prev
+        bc.STATE_FILE.write_text(json.dumps(keep, indent=1, sort_keys=True) + "\n")
     else:
         state["synced"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         bc.STATE_FILE.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
@@ -222,6 +238,7 @@ def main() -> int:
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             out.write(f"changed={'true' if changed else 'false'}\n")
+            out.write(f"state_changed={'true' if state_changed else 'false'}\n")
     return 0
 
 
