@@ -12,9 +12,9 @@ Measured from the COGs (exact, over valid pixels):
 
 | Item | MAP resource | Reference year | Paper | Minimum | Mean | Maximum (min/m) | Valid pixels | COG size |
 |---|---|---|---|---:|---:|---:|---:|---:|
-| `friction-2015` | `2015_friction_surface_v1_Decompressed` | 2015 | [Weiss et al. (2018)](https://doi.org/10.1038/nature25181) | 0.0005 | 0.008249 | 87.31 | 100.00% | 802 MB |
-| `friction-motorized-2019` | `2020_motorized_friction_surface` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0.0004286 | 0.008052 | 87.31 | 100.00% | 805 MB |
-| `friction-walking-2019` | `2020_walking_only_friction_surface` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0.012 | 0.04908 | 87.31 | 100.00% | 747 MB |
+| `friction-2015` | `2015_friction_surface_v1_Decompressed` | 2015 | [Weiss et al. (2018)](https://doi.org/10.1038/nature25181) | 0.0005 | 0.008249 | 87.31 | 100.00% | 803 MB |
+| `friction-motorized-2019` | `2020_motorized_friction_surface` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0.0004286 | 0.008052 | 87.31 | 100.00% | 806 MB |
+| `friction-walking-2019` | `2020_walking_only_friction_surface` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0.012 | 0.04908 | 87.31 | 100.00% | 748 MB |
 
 ## Quick start
 
@@ -43,17 +43,17 @@ friction-walking-2019: median 5.0 km/h over 3456 pixels
 
 ## Map
 
-Each item has a picture asset and a style: the surface in 10 classes over a grey basemap. The default is `friction-2015`; the thumbnail frames South and Southeast Asia. MAP's [style](https://data.malariaatlas.org/geoserver/wms?service=WMS&version=1.1.1&request=GetStyles&layers=Explorer:2015_friction_surface_v1_Decompressed) runs linearly from yellow to purple over 0 to 0.08 min/m, which paints almost all land one yellow; the classes here keep its direction, fastest yellow and slowest purple, in the colours of matplotlib's plasma colormap, reversed. The pictures leave the oceans transparent (where the matching travel-time item has no data); the data COGs keep their values. Shares are of `friction-2015`'s valid pixels:
+Each item has a picture asset and a style: the surface in 10 classes over a grey basemap. The default is `friction-2015`; the thumbnail frames South and Southeast Asia. MAP's [style](https://data.malariaatlas.org/geoserver/wms?service=WMS&version=1.1.1&request=GetStyles&layers=Explorer:2015_friction_surface_v1_Decompressed) runs linearly from yellow to purple over 0 to 0.08 min/m, which paints almost all land one yellow; the classes here keep its direction, fastest yellow and slowest purple, in the colours of matplotlib's plasma colormap, reversed. The pictures leave the oceans transparent (where the matching travel-time item has no data); the data COGs keep their values. Shares are of the pixels `friction-2015`'s picture draws (land: where `travel-time-cities-2015` has data; the oceans are left out):
 
-| Colour | Class | Share of valid pixels |
+| Colour | Class | Share of land pixels |
 |---|---|---:|
 | `#f0f921` | faster than 80 km/h | 2.3% |
 | `#fca636` | 50 to 80 km/h | 0.0% |
 | `#f2844b` | 30 to 50 km/h | 1.4% |
 | `#e16462` | 15 to 30 km/h | 15.2% |
 | `#cc4778` | 4.8 to 15 km/h | 7.1% |
-| `#b12a90` | 3 to 4.8 km/h | 34.2% |
-| `#8f0da4` | 1.5 to 3 km/h | 32.4% |
+| `#b12a90` | 3 to 4.8 km/h | 33.8% |
+| `#8f0da4` | 1.5 to 3 km/h | 32.8% |
 | `#6a00a8` | 0.96 to 1.5 km/h | 4.9% |
 | `#41049d` | 0.4 to 0.96 km/h | 2.1% |
 | `#0d0887` | slower than 0.4 km/h | 0.3% |

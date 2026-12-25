@@ -82,7 +82,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T14:47:46Z",
+  "updated": "2026-12-25T15:11:13Z",
   "sci:publications": [
     {
       "doi": "10.1038/nature25181",
@@ -215,8 +215,8 @@
       ],
       "title": "Item index (stac-geoparquet)",
       "description": "The three items of this collection, one row each, with absolute hrefs. Query this rather than crawling the item JSON.",
-      "file:size": 31663,
-      "file:checksum": "d5011060903f883b3c2f85740c7a3c7492ccef"
+      "file:size": 31693,
+      "file:checksum": "d501107db8ce29657b62f978946c03fa956a5b"
     },
     "overview-travel-time-cities-2015": {
       "href": "./overview-travel-time-cities-2015.tif",
@@ -226,7 +226,7 @@
         "visual"
       ],
       "title": "Picture: Travel time to cities, 2015, 9 classes",
-      "description": "The `travel-time-cities-2015` data COG classed into 9 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "description": "The `travel-time-cities-2015` data COG classed into 9 classes in MAP's colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
       "file:size": 33935905,
       "file:checksum": "d5011078044487f66602a8547b860b7e5f0fd1",
       "start_datetime": "2015-01-01T00:00:00Z",
@@ -308,7 +308,7 @@
         "overview"
       ],
       "title": "Picture: Motorized travel time to healthcare, 2019, 9 classes",
-      "description": "The `travel-time-healthcare-motorized-2019` data COG classed into 9 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "description": "The `travel-time-healthcare-motorized-2019` data COG classed into 9 classes in MAP's colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
       "file:size": 47174941,
       "file:checksum": "d5011039df1a8f68bedd4b2ece82951a891b5a",
       "start_datetime": "2019-01-01T00:00:00Z",
@@ -390,7 +390,7 @@
         "overview"
       ],
       "title": "Picture: Walking-only travel time to healthcare, 2019, 9 classes",
-      "description": "The `travel-time-healthcare-walking-2019` data COG classed into 9 classes in MAP's own colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
+      "description": "The `travel-time-healthcare-walking-2019` data COG classed into 9 classes in MAP's colours (see the collection README) and stored as an 8-bit RGBA COG on the same 30 arc-second grid, with internal overviews, so it stays sharp from the whole world down to single pixels. Nodata is transparent. It is a picture of the data: read values from the item's data asset. Built by `tools/make_overview.py`.",
       "file:size": 31528653,
       "file:checksum": "d50110ae3cf0b5c0c27b86d606f44fe230852e",
       "start_datetime": "2019-01-01T00:00:00Z",

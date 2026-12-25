@@ -7,7 +7,7 @@
   "id": "map-accessibility",
   "title": "Malaria Atlas Project: travel time and friction surfaces",
   "description": "A Portolan mirror of the Malaria Atlas Project's global accessibility surfaces at 30 arc seconds: travel time to cities (2015) and to healthcare (2019, motorized and walking-only), and the three friction surfaces behind them. Lossless COGs of MAP's GeoTIFFs from its [project page](https://malariaatlas.org/project-resources/accessibility-to-healthcare/). Read the [agent guide](AGENTS.md) before you query.",
-  "updated": "2026-12-25T14:47:46Z",
+  "updated": "2026-12-25T15:11:13Z",
   "links": [
     {
       "rel": "root",

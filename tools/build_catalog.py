@@ -135,6 +135,10 @@ def surfaces(cid: str | None = None) -> list[dict]:
     return [s for s in cfg()["surfaces"] if cid is None or s["collection"] == cid]
 
 
+def surface(sid: str) -> dict:
+    return next(s for s in surfaces() if s["id"] == sid)
+
+
 def mask_of(s: dict) -> dict | None:
     """The surface whose nodata masks this surface's picture, if any."""
     return next((m for m in surfaces() if m["id"] == s.get("mask")), None)
@@ -162,10 +166,6 @@ def overview_key(s: dict) -> str:
 
 def unit(s: dict) -> str:
     return cfg()["palettes"][s["collection"]]["unit"]
-
-
-def fmt_min(m: float) -> str:
-    return f"{m:,.0f} min ({m / 60:,.1f} h)"
 
 
 # ---------------------------------------------------------------- state
@@ -263,13 +263,26 @@ def what(s: dict) -> str:
     return f"minutes needed to cross one metre of the pixel, {how}"
 
 
+def colours(cid: str) -> str:
+    """Whose colours a collection's pictures use, for the asset texts."""
+    return ("MAP's colours" if cid == "travel-time" else
+            "plasma colours, in MAP's direction (fast yellow, slow purple)")
+
+
+def source_layout(src: dict) -> str:
+    """MAP's GeoTIFF layout, from its recorded header."""
+    ov = src.get("overviews") or []
+    ovs = f"overviews at {', '.join(f'1/{f}' for f in ov)}" if ov else "no overviews"
+    return f"{src['compression'] or 'uncompressed'} in {src['block'][0]} px tiles with {ovs}"
+
+
 def render_for(s: dict) -> dict:
     """The render extension (v2.0.0) wants an object colormap keyed by integer
     pixel values, which a classed float surface cannot use. So the item
     renders its picture, which already holds the class colours; the
     classes themselves are the picture's `map:legend`."""
     n = len(palettes.classes(s["collection"]))
-    return {"title": f"{s['short']}: {n} classes in MAP's colours",
+    return {"title": f"{s['short']}: {n} classes in {colours(s['collection'])}",
             "assets": ["visual"], "bidx": [1, 2, 3, 4]}
 
 
@@ -287,9 +300,9 @@ def data_asset(s: dict, rec: dict) -> dict:
             f"Values are {what(s)}, {h['data_type']}; {nd}. A lossless COG of MAP's GeoTIFF "
             f"`{rec['source']['member']}` (from the `Explorer:{s['resource']}` zip): every "
             f"pixel is unchanged and was compared after conversion. MAP's file is "
-            f"{src['compression'] or 'uncompressed'} in {src['block'][0]} px tiles with no "
-            f"overviews; this copy adds DEFLATE, 512 px tiles, AVERAGE overviews and "
-            "embedded statistics."),
+            f"{source_layout(src)}; this copy is DEFLATE in 512 px tiles, with overviews "
+            f"at {', '.join(f'1/{f}' for f in h['overviews'])} built from full resolution "
+            "with AVERAGE, and embedded statistics."),
         "file:size": rec["cog"]["size"],
         "file:checksum": multihash(rec["cog"]["md5"]),
         "data_type": h["data_type"],
@@ -382,8 +395,8 @@ def overview_asset(s: dict, rec: dict, default: bool, href: str | None = None,
         "type": COG,
         "roles": roles or (["overview", "visual"] if default else ["overview"]),
         "title": f"Picture: {s['short']}, {n} classes",
-        "description": (f"The `{s['id']}` data COG classed into {n} classes in MAP's own "
-                        "colours (see the collection README) and stored as an 8-bit RGBA COG "
+        "description": (f"The `{s['id']}` data COG classed into {n} classes in "
+                        f"{colours(s['collection'])} (see the collection README) and stored as an 8-bit RGBA COG "
                         "on the same 30 arc-second grid, with internal overviews, so it stays "
                         "sharp from the whole world down to single pixels. Nodata is "
                         "transparent" + (f", and so is every pixel `{s['mask']}` has no data for "
@@ -407,7 +420,7 @@ def style_for(s: dict) -> dict:
     cid = s["collection"]
     n = len(palettes.classes(cid))
     desc = (f"{s['short']}, from the collection's RGBA picture of `{s['id']}` ({n} classes in "
-            f"MAP's colours, {unit(s)}; legend in `map:legend`). The picture is at the data's "
+            f"{colours(cid)}, {unit(s)}; legend in `map:legend`). The picture is at the data's "
             "full 30 arc-second resolution with internal overviews, so the map is sharp at "
             "every zoom. Nodata is transparent. Needs maplibre-cog-protocol for cog:// sources.")
     return {
@@ -502,7 +515,7 @@ def collection_for(c: dict, state: dict) -> dict:
             "roles": ["style", "default"] if s["id"] == c["default"] else ["style"],
             "title": f"Map: {s['short']}",
             "description": f"MapLibre style: the picture of `{s['id']}` over a grey basemap, "
-                           "in MAP's colours. The legend is in the picture asset's "
+                           f"in {colours(cid)}. The legend is in the picture asset's "
                            "`map:legend` and the collection README.",
         }
     th = state["thumbnails"][cid]
@@ -592,7 +605,8 @@ def point_output(state: dict) -> list[str]:
 def class_table(cid: str, state: dict, sid: str) -> list[str]:
     counts = state["surfaces"][sid]["overview"]["class_counts"]
     total = sum(counts[1:])
-    rows = ["| Colour | Class | Share of valid pixels |", "|---|---|---:|"]
+    what = "Share of land pixels" if surface(sid).get("mask") else "Share of valid pixels"
+    rows = [f"| Colour | Class | {what} |", "|---|---|---:|"]
     for c, n in zip(palettes.classes(cid), counts[1:]):
         rows.append(f"| `{c['color']}` | {c['label']} | {100 * n / total:.1f}% |")
     return rows
@@ -687,7 +701,10 @@ def collection_readme(c: dict, state: dict) -> str:
         "",
         f"Each item has a picture asset and a style: the surface in {n} classes over a grey "
         f"basemap. The default is `{default}`; the thumbnail frames {c['frame'][3]}. "
-        f"{palette_note(cid)} Shares are of `{default}`'s valid pixels:",
+        f"{palette_note(cid)} " + (
+            f"Shares are of the pixels `{default}`'s picture draws (land: where "
+            f"`{surface(default)['mask']}` has data; the oceans are left out):"
+            if surface(default).get("mask") else f"Shares are of `{default}`'s valid pixels:"),
         "",
         *class_table(cid, state, default),
         "",
@@ -814,7 +831,6 @@ def collection_agents(c: dict, state: dict) -> str:
         v = village()
         lines += [
             "- Units are minutes. Divide by 60 for hours.",
-            "- Pixels with no route are nodata; 0 means a destination is in the pixel.",
             f"- Point query: the catalog README's [recipe](../README.md#quick-start-travel-time-"
             f"from-one-village) samples one pixel per item at {v['name']}; it prints "
             f"{'; '.join(point_output(state))}.",
@@ -931,8 +947,7 @@ def root_agents(state: dict) -> str:
     lines = [
         f"# {ROOT_TITLE}: agent guide",
         "",
-        "Every claim here is quoted from MAP's metadata or the papers, or measured from the "
-        "files. Read a collection's guide for what differs there.",
+        "Read a collection's guide for what differs there.",
         "",
         "## Layout",
         "",
@@ -958,13 +973,13 @@ def root_agents(state: dict) -> str:
         "",
         f"EPSG:4326, {h['width']} x {h['height']} pixels of 1/120 degree, from {w:g} to {e:g} "
         f"longitude and {so:g} to {n:g} latitude, the same grid in all six files. A pixel is "
-        "about 0.93 km wide at the equator and narrows with the cosine of latitude. MAP's "
-        "travel times already account for that; do not reproject before reading values.",
+        "about 0.93 km wide at the equator and narrows with the cosine of latitude. Read "
+        "values on this grid: reprojecting resamples them.",
         "",
         "## Values",
         "",
-        "- `travel-time` items: minutes to the nearest city or hospital/clinic. Oceans and "
-        "the oceans are nodata -9999. The 2015 cities file is int32, the others float32.",
+        "- `travel-time` items: minutes to the nearest city or hospital/clinic. The oceans "
+        "are nodata -9999. The 2015 cities file is int32, the others float32.",
         "- `friction` items: minutes to cross one metre; km/h = 0.06 / value. Valid "
         "everywhere, oceans included.",
         "- Read with `masked=True` (rasterio) so -9999 never enters a mean.",

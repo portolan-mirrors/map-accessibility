@@ -2,7 +2,7 @@
   "version": 8,
   "name": "Motorized friction surface, 2019",
   "metadata": {
-    "portolan:description": "Motorized friction surface, 2019, from the collection's RGBA picture of `friction-motorized-2019` (10 classes in MAP's colours, min/m; legend in `map:legend`). The picture is at the data's full 30 arc-second resolution with internal overviews, so the map is sharp at every zoom. Nodata is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:description": "Motorized friction surface, 2019, from the collection's RGBA picture of `friction-motorized-2019` (10 classes in plasma colours, in MAP's direction (fast yellow, slow purple), min/m; legend in `map:legend`). The picture is at the data's full 30 arc-second resolution with internal overviews, so the map is sharp at every zoom. Nodata is transparent. Needs maplibre-cog-protocol for cog:// sources.",
     "map:legend": [
       {
         "color": "#f0f921",

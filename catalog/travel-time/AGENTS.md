@@ -6,6 +6,5 @@ Read the [catalog agent guide](../AGENTS.md) first: grid, nodata and the item in
 - `travel-time-healthcare-motorized-2019`: minutes to travel from the pixel to the nearest hospital or clinic, with access to motorized transport. float32, nodata -9999. MAP resource `Explorer:2020_motorized_travel_time_to_healthcare`, reference year 2019, Weiss et al. (2020).
 - `travel-time-healthcare-walking-2019`: minutes to travel from the pixel to the nearest hospital or clinic, on foot only, without motorized transport. float32, nodata -9999. MAP resource `Explorer:2020_walking_only_travel_time_to_healthcare`, reference year 2019, Weiss et al. (2020).
 - Units are minutes. Divide by 60 for hours.
-- Pixels with no route are nodata; 0 means a destination is in the pixel.
 - Point query: the catalog README's [recipe](../README.md#quick-start-travel-time-from-one-village) samples one pixel per item at Shimshal; it prints travel-time-cities-2015: 432 min; travel-time-healthcare-motorized-2019: 85 min; travel-time-healthcare-walking-2019: 1,045 min.
 - To weight by population, resample a population grid (for example WorldPop) to this 30 arc-second grid first; the grids must share origin and pixel size.

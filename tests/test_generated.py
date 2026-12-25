@@ -22,7 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_catalog as bc  # noqa: E402
+import make_overview  # noqa: E402
+import numpy as np  # noqa: E402
 import palettes  # noqa: E402
+import preflight  # noqa: E402
 
 REQUIRED = {"id", "stac_version", "assets", "bbox", "geometry", "collection", "links"}
 failures = []
@@ -104,12 +107,27 @@ for name in palettes.config()["palettes"]:
     if len({c["label"] for c in cl}) != len(cl) or len({c["color"] for c in cl}) != len(cl):
         failures.append(f"palette {name}: repeated labels or colours")
 
+# Classes are lower-inclusive at the edges as a float32 raster stores them,
+# and nodata, negative and NaN pixels are transparent.
+for name in palettes.config()["palettes"]:
+    cl = palettes.classes(name)
+    v = np.array([c["min"] for c in cl] + [-9999, -1, np.nan], np.float32)
+    got = make_overview.classify(v, -9999, cl).tolist()
+    if got != list(range(1, len(cl) + 1)) + [0, 0, 0]:
+        failures.append(f"palette {name}: classify puts the class edges in {got}")
+
 # state_problems refuses a picture drawn from another COG.
 bad = copy.deepcopy(state)
 first = bc.surfaces()[0]["id"]
 bad["surfaces"][first]["overview"]["cog_md5"] = "0" * 32
 if not any("picture was drawn from another COG" in p for p in bc.state_problems(bad)):
     failures.append("state_problems accepts a stale picture")
+
+# publish.py's preflight passes on a runner that holds none of the data: the
+# pictures and COGs are uploaded by upload_data.py, from the data dir.
+found = preflight.problems(bc.CATALOG, bc.STATE_DIR, ROOT / "work" / "no-such-data-dir")
+if found:
+    failures.append(f"preflight refuses a tree without local data: {found}")
 
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))

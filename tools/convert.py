@@ -1,10 +1,13 @@
 """Convert one of MAP's GeoTIFFs to a lossless COG and describe it.
 
-MAP's files are plain GeoTIFFs: LZW or DEFLATE in 128 to 512 px tiles with no
-overviews, and the 2015 friction surface is a 4 GB uncompressed file. The COG
+MAP's files are tiled GeoTIFFs (the state records each header): the 2015
+cities surface is LZW in 128 px tiles with no overviews, the 2015 friction
+surface a 4 GB uncompressed file in 256 px tiles, the 2019 surfaces DEFLATE in
+512 px tiles; the five but the cities surface carry overviews of their own. The COG
 keeps every pixel, the data type, the grid and the nodata value (the 2015
-friction surface declares none, and the COG does not add one). It adds DEFLATE
-with the predictor for the data type, 512 px tiles, AVERAGE overviews and
+friction surface declares none, and the COG does not add one). It writes
+DEFLATE with the predictor for the data type, 512 px tiles, overviews built
+afresh from full resolution with AVERAGE (MAP's own are ignored) and
 embedded band statistics (``gdal_translate -stats``, exact). Then every pixel
 is read back from both files and compared, strip by strip, before the COG is
 accepted.
@@ -85,6 +88,9 @@ def convert(src: Path, out: Path) -> dict:
     cmd = ["gdal_translate", "-q", "-of", "COG", "-stats",
            "-co", "COMPRESS=DEFLATE", "-co", f"PREDICTOR={'3' if floating else '2'}",
            "-co", "BLOCKSIZE=512", "-co", "OVERVIEW_RESAMPLING=AVERAGE",
+           # Five of MAP's files carry overviews of their own; build new ones
+           # from full resolution instead of copying them.
+           "-co", "OVERVIEWS=IGNORE_EXISTING",
            "-co", "NUM_THREADS=ALL_CPUS", "-co", "BIGTIFF=IF_SAFER",
            str(vrt), str(tmp)]
     try:

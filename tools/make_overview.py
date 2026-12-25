@@ -50,6 +50,11 @@ def lut(classes: list[dict]) -> np.ndarray:
 
 def classify(values: np.ndarray, nodata, classes: list[dict]) -> np.ndarray:
     edges = np.array([c["max"] for c in classes[:-1]], dtype="float64")
+    if np.issubdtype(values.dtype, np.floating):
+        # A float32 pixel equal to an edge must land in the class the edge
+        # opens: compare with the edge as the raster stores it (0.02 in
+        # float32 is just below 0.02 in float64).
+        edges = edges.astype(values.dtype).astype("float64")
     v = values.astype("float64")
     cls = (np.digitize(v, edges, right=False) + 1).astype("uint8")
     bad = ~np.isfinite(v) | (v < 0)

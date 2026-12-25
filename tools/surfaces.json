@@ -158,11 +158,11 @@
       "source": "MAP's GeoServer style RASTER_2015_friction_surface_v1 runs from #FFFF00 (fastest) to #800080 (0.08 min/m); the classes keep that direction (fast yellow, slow purple) with the colours of matplotlib's plasma colormap, reversed",
       "ramp": [
         [
-          0,
+          1e-06,
           "#ffff00"
         ],
         [
-          1,
+          0.08,
           "#800080"
         ]
       ],

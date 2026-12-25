@@ -14,7 +14,7 @@ page, at 30 arc seconds (about 1 km):
 
 MAP serves each surface as a zip built on request by its GeoServer. This mirror
 converts each GeoTIFF to a lossless Cloud Optimized GeoTIFF (every pixel compared
-after conversion), draws a classed RGBA picture of it in MAP's own colours, and hosts
+after conversion), draws a classed RGBA picture of it (MAP's colours for travel time), and hosts
 both on Source Cooperative with STAC items, a stac-geoparquet `items.parquet` per
 collection, styles and documentation.
 

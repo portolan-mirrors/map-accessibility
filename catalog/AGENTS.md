@@ -1,6 +1,6 @@
 # Malaria Atlas Project: travel time and friction surfaces: agent guide
 
-Every claim here is quoted from MAP's metadata or the papers, or measured from the files. Read a collection's guide for what differs there.
+Read a collection's guide for what differs there.
 
 ## Layout
 
@@ -20,11 +20,11 @@ ORDER BY collection, id;
 
 ## Grid and CRS
 
-EPSG:4326, 43200 x 17400 pixels of 1/120 degree, from -180 to 180 longitude and -60 to 85 latitude, the same grid in all six files. A pixel is about 0.93 km wide at the equator and narrows with the cosine of latitude. MAP's travel times already account for that; do not reproject before reading values.
+EPSG:4326, 43200 x 17400 pixels of 1/120 degree, from -180 to 180 longitude and -60 to 85 latitude, the same grid in all six files. A pixel is about 0.93 km wide at the equator and narrows with the cosine of latitude. Read values on this grid: reprojecting resamples them.
 
 ## Values
 
-- `travel-time` items: minutes to the nearest city or hospital/clinic. Oceans and the oceans are nodata -9999. The 2015 cities file is int32, the others float32.
+- `travel-time` items: minutes to the nearest city or hospital/clinic. The oceans are nodata -9999. The 2015 cities file is int32, the others float32.
 - `friction` items: minutes to cross one metre; km/h = 0.06 / value. Valid everywhere, oceans included.
 - Read with `masked=True` (rasterio) so -9999 never enters a mean.
 

@@ -12,8 +12,8 @@ Measured from the COGs (exact, over valid pixels):
 | Item | MAP resource | Reference year | Paper | Minimum | Mean | Maximum (min) | Valid pixels | COG size |
 |---|---|---|---|---:|---:|---:|---:|---:|
 | `travel-time-cities-2015` | `2015_accessibility_to_cities_v1.0` | 2015 | [Weiss et al. (2018)](https://doi.org/10.1038/nature25181) | 0 | 1,632 | 41,556 | 29.44% | 247 MB |
-| `travel-time-healthcare-motorized-2019` | `2020_motorized_travel_time_to_healthcare` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0 | 829 | 41,504 | 29.44% | 835 MB |
-| `travel-time-healthcare-walking-2019` | `2020_walking_only_travel_time_to_healthcare` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0 | 2,555 | 138,893 | 29.44% | 300 MB |
+| `travel-time-healthcare-motorized-2019` | `2020_motorized_travel_time_to_healthcare` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0 | 829 | 41,504 | 29.44% | 836 MB |
+| `travel-time-healthcare-walking-2019` | `2020_walking_only_travel_time_to_healthcare` | 2019 | [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) | 0 | 2,555 | 138,893 | 29.44% | 301 MB |
 
 ## Quick start
 
