@@ -58,12 +58,18 @@ Each item has a picture asset and a style: the surface in 10 classes over a grey
 | `#41049d` | 0.4 to 0.96 km/h | 2.1% |
 | `#0d0887` | slower than 0.4 km/h | 0.3% |
 
+## Uses
+
+- A cost layer for travel time to destinations of your own: MAP's generic R script, linked from its [project page](https://malariaatlas.org/project-resources/accessibility-to-healthcare/), computes travel time over a friction surface with the `gdistance` package. [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) used the 2019 pair for travel time to hospitals and clinics.
+- Not a map of where people travel, nor of observed speeds (see the limitations).
+
 ## Limitations
 
 - Every pixel has a value, the oceans included (0.00316 min/m, about 19 km/h, in the 2015 and motorized surfaces; 0.06 min/m, 1 km/h, in the walking surface). Mask water yourself if you need land only.
 - The 2015 surface declares no nodata value; the 2019 surfaces declare -9999 but no pixel holds it.
 - National borders slow the pixels they cross (MAP: "national boundaries, which have the effect of imposing a travel time penalty").
-- A cost layer, not a map of where people travel.
+- Each pixel holds the nominal speed of the fastest mode in it (MAP: "the fastest travel mode intersecting the pixel being used"), not an observed speed.
+- MAP's records publish no accuracy figures or uncertainty layers for these surfaces, and this mirror adds none.
 
 ## Licence and provenance
 

@@ -58,6 +58,13 @@ Each item has a picture asset and a style: the surface in 9 classes over a grey 
 | `#420759` | 12 h to 1 d | 11.8% |
 | `#00030f` | 1 d or more | 27.4% |
 
+## Uses
+
+- Comparing access between places and groups, the papers' own use: [Weiss et al. (2018)](https://doi.org/10.1038/nature25181) is titled "A global map of travel time to cities to assess inequalities in accessibility in 2015".
+- Weighting by population to count people beyond a travel time (resample the population grid to this grid first; see the [guide](AGENTS.md)).
+- Not for planning one trip, nor for change between 2015 and 2019 (see the limitations).
+- The sub-Saharan facility list behind the 2019 healthcare maps (Maina et al. 2019, [doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2), named in MAP's record) is mirrored as a Portolan catalog: [ssa-health-facilities](https://data.source.coop/portolan-mirrors/ssa-health-facilities/catalog.json).
+
 ## Limitations
 
 - A model of the fastest route, not of observed trips: MAP: "A critical assumption of the travel time calculations, however, was that people moved through the landscape at an optimal speed."
@@ -65,6 +72,7 @@ Each item has a picture asset and a style: the surface in 9 classes over a grey 
 - No air travel. MAP's record for the 2019 friction: "we did not consider air travel in this analysis".
 - The 2015 cities map is int32 whole minutes; the 2019 healthcare maps are float32.
 - The two years use different road data and destinations, so a difference between `cities-2015` and the 2019 maps is not a change over time.
+- MAP's records publish no accuracy figures or uncertainty layers for these surfaces, and this mirror adds none.
 
 ## Licence and provenance
 

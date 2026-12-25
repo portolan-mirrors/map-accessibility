@@ -708,6 +708,10 @@ def collection_readme(c: dict, state: dict) -> str:
         "",
         *class_table(cid, state, default),
         "",
+        "## Uses",
+        "",
+        *uses(cid),
+        "",
         "## Limitations",
         "",
         *limitations(cid),
@@ -723,6 +727,36 @@ def collection_readme(c: dict, state: dict) -> str:
         "Agents: read [AGENTS.md](AGENTS.md).",
     ]
     return "\n".join(lines)
+
+
+SSA_FACILITIES = "https://data.source.coop/portolan-mirrors/ssa-health-facilities/catalog.json"
+
+
+def uses(cid: str) -> list[str]:
+    """Uses MAP or the papers name, and uses the method rules out."""
+    p18, p20 = (cfg()["papers"][k] for k in ("weiss2018", "weiss2020"))
+    if cid == "travel-time":
+        return [
+            "- Comparing access between places and groups, the papers' own use: "
+            f"[{p18['short']}](https://doi.org/{p18['doi']}) is titled \"A global map of "
+            "travel time to cities to assess inequalities in accessibility in 2015\".",
+            "- Weighting by population to count people beyond a travel time (resample the "
+            "population grid to this grid first; see the [guide](AGENTS.md)).",
+            "- Not for planning one trip, nor for change between 2015 and 2019 (see the "
+            "limitations).",
+            "- The sub-Saharan facility list behind the 2019 healthcare maps (Maina et al. "
+            "2019, [doi:10.1038/s41597-019-0142-2](https://doi.org/10.1038/s41597-019-0142-2), "
+            "named in MAP's record) is mirrored as a Portolan catalog: "
+            f"[ssa-health-facilities]({SSA_FACILITIES}).",
+        ]
+    return [
+        "- A cost layer for travel time to destinations of your own: MAP's generic R "
+        f"script, linked from its [project page]({PAGE}), computes travel time over a "
+        "friction surface with the `gdistance` package. "
+        f"[{p20['short']}](https://doi.org/{p20['doi']}) used the 2019 pair for travel time "
+        "to hospitals and clinics.",
+        "- Not a map of where people travel, nor of observed speeds (see the limitations).",
+    ]
 
 
 def palette_note(cid: str) -> str:
@@ -752,6 +786,8 @@ def limitations(cid: str) -> list[str]:
             "- The 2015 cities map is int32 whole minutes; the 2019 healthcare maps are float32.",
             "- The two years use different road data and destinations, so a difference "
             "between `cities-2015` and the 2019 maps is not a change over time.",
+            "- MAP's records publish no accuracy figures or uncertainty layers for these "
+            "surfaces, and this mirror adds none.",
         ]
     return [
         "- Every pixel has a value, the oceans included (0.00316 min/m, about 19 km/h, in the "
@@ -761,7 +797,10 @@ def limitations(cid: str) -> list[str]:
         "pixel holds it.",
         "- National borders slow the pixels they cross (MAP: \"national boundaries, which have "
         "the effect of imposing a travel time penalty\").",
-        "- A cost layer, not a map of where people travel.",
+        "- Each pixel holds the nominal speed of the fastest mode in it (MAP: \"the fastest "
+        "travel mode intersecting the pixel being used\"), not an observed speed.",
+        "- MAP's records publish no accuracy figures or uncertainty layers for these "
+        "surfaces, and this mirror adds none.",
     ]
 
 
